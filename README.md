@@ -1,6 +1,6 @@
 # Projeto Caixa Eletrônico - POO
 
-Este repositório contém o código-fonte do projeto "Caixa Eletrônico", desenvolvido como requisito de avaliação prática da disciplina de Programação Orientada a Objetos (POO) do 4º semestre do curso de Análise e Desenvolvimento de Sistemas.
+Este repositório contém o código-fonte do projeto "Caixa Eletrônico", desenvolvido como requisito de avaliação prática da disciplina de Programação Orientada a Objetos (POO) do 4º semestre do curso de Análise e Desenvolvimento de Sistemas, orientado pelo Professor Jadir Custodio Mendonça Junior.
 
 ## Sobre o Projeto
 
