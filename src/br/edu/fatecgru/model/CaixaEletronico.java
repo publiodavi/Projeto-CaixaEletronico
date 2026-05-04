@@ -46,10 +46,15 @@ public class CaixaEletronico implements ICaixaEletronico {
             return "Saque negado: não é possível sacar este valor.";
         }
     	
+    	if (valor == 1 || valor == 3) {
+        	return "Saque negado: Não é possível sacar essa quantia, o caixa não possui moedas.";
+        }
+    	
         // Regra 1: Verificar se o saque fará o caixa atingir a cota mínima
         if (cotaMinima > 0 && (calcularValorTotalEmReais() - valor) < cotaMinima) {
             return "Caixa Vazio: Chame o Operador";
         }
+        
 
         int valorRestanteParaSaque = valor;
         int totalCedulasNesteSaque = 0;
@@ -70,6 +75,14 @@ public class CaixaEletronico implements ICaixaEletronico {
                 
                 // Pegamos o que for menor: o que eu preciso ou o que eu tenho disponível
                 int qtdParaEntregar = Math.min(qtdNecessaria, qtdDisponivelNoCaixa);
+                
+                int trocoSimulado = valorRestanteParaSaque - (qtdParaEntregar * valorDaNota);
+                
+                //Resolvendo o problema de saques como 13 e 11 (o sistema inicialmente entregaria uma nota de 10 e impediria o saque pois sobraria 3 reais 
+                //agora ele verifica o *troco* e ao sair 13 ou 11 ele retira a nota maior e tenta fazer com as notas menores.
+                if ((trocoSimulado == 1 || trocoSimulado == 3) && qtdParaEntregar > 0) {
+                    qtdParaEntregar--; // Tira uma nota da mão para evitar o erro
+                }
 
                 // Registra no vetor temporário
                 cedulasSeparadasParaSaque[i] = qtdParaEntregar;
