@@ -32,7 +32,7 @@ public class CaixaEletronicoGUI {
     public CaixaEletronicoGUI(Class<?> classe) {
         // Inicializa a regra de negócio junto com a telaa
         caixa = new CaixaEletronico(); 
-        extratoGlobal = new StringBuilder("=== EXTRATO GERAL DE OPERAÇÕES ===\n\n");
+        extratoGlobal = new StringBuilder("== EXTRATO GERAL DE OPERAÇÕES ===\n\n");
         initialize();
     }
 
@@ -53,11 +53,15 @@ public class CaixaEletronicoGUI {
      */
     private void initialize() {
         frame = new JFrame();
-        frame.getContentPane().setBackground(new Color(255, 192, 203)); // Fundo rosa mantido!
+        frame.getContentPane().setBackground(new Color(255, 192, 203)); // cor rosa
         frame.getContentPane().setForeground(new Color(192, 192, 192));
-        frame.setBounds(100, 100, 450, 480); // Aumentei um pouco a altura para caber o novo Label
+        frame.setBounds(100, 100, 450, 480); 
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.getContentPane().setLayout(null);
+        
+        
+        
+        
         
         // --- MÓDULO DO CLIENTE ---
         
@@ -95,6 +99,10 @@ public class CaixaEletronicoGUI {
             }
         });
         frame.getContentPane().add(btnEfetuarSaque);
+        
+        
+        
+        
         
         // --- MÓDULO DO ADMINISTRADOR ---
         
@@ -136,7 +144,7 @@ public class CaixaEletronicoGUI {
         btnReposioDeCdulas.setFont(new Font("Tahoma", Font.BOLD, 13));
         btnReposioDeCdulas.setBounds(89, 250, 258, 28);
         
-        // Evento de Clique: Reposição de Cédulas
+     // Evento de Clique: Reposição de Cédulas
         btnReposioDeCdulas.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 try {
@@ -144,15 +152,23 @@ public class CaixaEletronicoGUI {
                     if (strCedula != null && !strCedula.trim().isEmpty()) {
                         int cedula = Integer.parseInt(strCedula);
                         
-                        String strQtd = JOptionPane.showInputDialog(frame, "Quantas cédulas de R$ " + cedula + " você vai colocar?");
-                        if (strQtd != null && !strQtd.trim().isEmpty()) {
-                            int quantidade = Integer.parseInt(strQtd);
-                            String resultado = caixa.reposicaoCedulas(cedula, quantidade);
+                        
+                        // Só abre o popup de quantidade se a nota digitada for uma das oficiais do caixa
+                       if (cedula == 100 || cedula == 50 || cedula == 20 || cedula == 10 || cedula == 5 || cedula == 2) {
                             
-                            // Grava a reposição no extrato
-                            registrarNoExtrato("Reposição de Cédulas", resultado);
-                            
-                            JOptionPane.showMessageDialog(frame, resultado, "Aviso de Reposição", JOptionPane.INFORMATION_MESSAGE);
+                          String strQtd = JOptionPane.showInputDialog(frame, "Quantas cédulas de R$ " + cedula + " você vai colocar?");
+                          if (strQtd != null && !strQtd.trim().isEmpty()) {
+                              int quantidade = Integer.parseInt(strQtd);
+                              String resultado = caixa.reposicaoCedulas(cedula, quantidade);
+                                
+                                // Grava a reposição no extrato
+                                registrarNoExtrato("Reposição de Cédulas", resultado);
+                                
+                                JOptionPane.showMessageDialog(frame, resultado, "Aviso de Reposição", JOptionPane.INFORMATION_MESSAGE);
+                            }
+                        } else {
+                            // se caso digitar uma nota que nao exista:
+                            JOptionPane.showMessageDialog(frame, "Valor de cédula inválido! Use apenas 100, 50, 20, 10, 5 ou 2.", "Erro", JOptionPane.ERROR_MESSAGE);
                         }
                     }
                 } catch (NumberFormatException ex) {
@@ -167,7 +183,7 @@ public class CaixaEletronicoGUI {
         btnCotaMnima.setFont(new Font("Tahoma", Font.BOLD, 13));
         btnCotaMnima.setBounds(89, 289, 258, 28);
         
-        // Evento de Clique: Cota Mínima
+     // Evento de Clique: Cota Mínima
         btnCotaMnima.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 try {
@@ -175,14 +191,25 @@ public class CaixaEletronicoGUI {
                             ? "Nenhuma cota mínima definida."
                             : "Cota mínima atual: R$ " + caixa.getCotaMinima();
                     String entrada = JOptionPane.showInputDialog(frame, cotaAtual + "\n\nDigite o novo valor para a cota mínima do caixa:");
+                    
                     if (entrada != null && !entrada.trim().isEmpty()) {
                         int valorMinimo = Integer.parseInt(entrada);
-                        String resultado = caixa.armazenaCotaMinima(valorMinimo);
                         
-                        // Grava a alteração da cota no extrato
-                        registrarNoExtrato("Alteração de Cota Mínima", resultado);
                         
-                        JOptionPane.showMessageDialog(frame, resultado, "Aviso de Cota", JOptionPane.INFORMATION_MESSAGE);
+                        
+                        
+                        // --- NOVA TRAVA DA INTERFACE ---
+                        if (valorMinimo >= 0) {
+                            String resultado = caixa.armazenaCotaMinima(valorMinimo);
+                            
+                            // Grava a alteração da cota no extrato apenas se for válida
+                            registrarNoExtrato("Alteração de Cota Mínima", resultado);
+                            
+                            JOptionPane.showMessageDialog(frame, resultado, "Aviso de Cota", JOptionPane.INFORMATION_MESSAGE);
+                        } else {
+                            // Se digitou número negativo, bloqueia com popup de erro
+                            JOptionPane.showMessageDialog(frame, "Valor inválido! A cota mínima não pode ser negativa.", "Erro", JOptionPane.ERROR_MESSAGE);
+                        }
                     }
                 } catch (NumberFormatException ex) {
                     JOptionPane.showMessageDialog(frame, "Por favor, digite um valor numérico válido.", "Erro", JOptionPane.ERROR_MESSAGE);

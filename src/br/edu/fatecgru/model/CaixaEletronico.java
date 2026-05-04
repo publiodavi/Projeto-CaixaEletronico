@@ -76,7 +76,7 @@ public class CaixaEletronico implements ICaixaEletronico {
                 // Pegamos o que for menor: o que eu preciso ou o que eu tenho disponível
                 int qtdParaEntregar = Math.min(qtdNecessaria, qtdDisponivelNoCaixa);
                 
-                int trocoSimulado = valorRestanteParaSaque - (qtdParaEntregar * valorDaNota);
+                	int trocoSimulado = valorRestanteParaSaque - (qtdParaEntregar * valorDaNota);
                 
                 //Resolvendo o problema de saques como 13 e 11 (o sistema inicialmente entregaria uma nota de 10 e impediria o saque pois sobraria 3 reais 
                 //agora ele verifica o *troco* e ao sair 13 ou 11 ele retira a nota maior e tenta fazer com as notas menores.
@@ -91,7 +91,7 @@ public class CaixaEletronico implements ICaixaEletronico {
                 valorRestanteParaSaque -= (qtdParaEntregar * valorDaNota);
                 
                 // Soma a quantidade de papéis que serão emitidos
-                totalCedulasNesteSaque += qtdParaEntregar;
+                	totalCedulasNesteSaque += qtdParaEntregar;
             }
         }
         // Separamos em dois IFs, um para caso não tenha dinheiro suficiente no caixa e outro para caso tenha, porém ultrapasse
@@ -137,13 +137,18 @@ public class CaixaEletronico implements ICaixaEletronico {
 
     @Override
     public String reposicaoCedulas(Integer cedula, Integer quantidade) {
-        boolean encontrouNota = false;
+        
+    	if (quantidade <= 0) {
+    		return "Reposição negada: A quantidade de notas deve ser maior que 0";
+    	}
+    	
+    	boolean encontrouNota = false;
         int novoTotal = 0;
         
         for (int i = 0; i < 6; i++) {
             if (matrizCedulas[i][0] == cedula) {
                 matrizCedulas[i][1] += quantidade; // Soma a nova quantidade ao que já existia
-                novoTotal = matrizCedulas[i][1];
+                	novoTotal = matrizCedulas[i][1];
                 encontrouNota = true;
                 break;
             }
@@ -164,6 +169,9 @@ public class CaixaEletronico implements ICaixaEletronico {
 
     @Override
     public String armazenaCotaMinima(Integer minimo) {
+    	if (minimo < 0) {
+    		return "Operação negada: A cota mínima não pode ser negativa.";
+    	}
         int valorAnterior = this.cotaMinima;
         this.cotaMinima = minimo;
         return "Cota mínima alterada de R$ " + valorAnterior + " para R$ " + minimo;
